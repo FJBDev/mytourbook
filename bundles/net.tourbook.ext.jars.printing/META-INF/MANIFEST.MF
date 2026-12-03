@@ -15,7 +15,8 @@ Bundle-ClassPath:
  jaxb-runtime-4.0.9.jar,
  istack-commons-runtime-4.2.0.jar,
  activation-1.1.1.jar,
- jakarta.activation-2.0.1.jar
+ jakarta.activation-2.0.1.jar,
+ jakarta.xml.bind-api-4.1.0-M1.jar
 Export-Package: com.sun.istack,
  javax.activation,
  jakarta.activation,
@@ -35,5 +36,6 @@ Export-Package: com.sun.istack,
  org.glassfish.jaxb.core.api.impl,
  org.glassfish.jaxb.core.v2.runtime,
  org.glassfish.jaxb.core.v2.util,
- org.glassfish.jaxb.core.v2.model.nav
+ org.glassfish.jaxb.core.v2.model.nav,
+ org.glassfish.jaxb.runtime.v2
 Automatic-Module-Name: net.tourbook.ext.jars.printing
