@@ -8,6 +8,7 @@
 	<classpathentry kind="con" path="org.eclipse.pde.core.requiredPlugins"/>
 	<classpathentry exported="true" kind="lib" path="batik-all-1.20.jar"/> <!-- https://mvnrepository.com/artifact/org.apache.xmlgraphics/batik-all -->
 	<classpathentry exported="true" kind="lib" path="fop-2.8.jar"/> <!-- https://mvnrepository.com/artifact/org.apache.xmlgraphics/fop -->
+	<classpathentry exported="true" kind="lib" path="jaxb-runtime-4.0.9.jar"/>              <!-- https://mvnrepository.com/artifact/org.glassfish.jaxb/jaxb-runtime -->
 	<classpathentry exported="true" kind="lib" path="xmlgraphics-commons-2.9.jar"/> <!-- https://mvnrepository.com/artifact/org.apache.xmlgraphics/xmlgraphics-commons -->
 	<classpathentry exported="true" kind="lib" path="commons-io-2.13.0.jar"/> <!-- https://mvnrepository.com/artifact/commons-io/commons-io -->
 	<classpathentry exported="true" kind="lib" path="commons-logging-1.2.jar"/> <!-- https://mvnrepository.com/artifact/commons-logging/commons-logging -->
