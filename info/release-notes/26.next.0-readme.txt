@@ -1,4 +1,4 @@
-26.next.0                                                 ?. February 2026
+27.next.0                                                 ?. February 2027
 
 
 TODO's
@@ -29,7 +29,8 @@ See milestone 26.? https://github.com/mytourbook/mytourbook/milestone/29?closed=
 New / Improvements
 ==================
 
-*   
+* 
+
 
 Changes
 =======
