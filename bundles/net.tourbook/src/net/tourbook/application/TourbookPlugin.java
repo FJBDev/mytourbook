@@ -345,38 +345,7 @@ public class TourbookPlugin extends AbstractUIPlugin {
        */
       StatusUtil.logInfo("[AppVersion] " + version.toString());//$NON-NLS-1$
 
-      // Initialize and start the MCP server for AI integration
-      initializeMCPServer();
-   }
-
-   /**
-    * Initialize and start the MCP (Model Context Protocol) server for AI integration
-    */
-   private void initializeMCPServer() {
-
-      try {
-
-         final MCPServerManager mcpManager = MCPServerManager.getInstance();
-
-         // Initialize the server
-         if (!mcpManager.initializeServer()) {
-            StatusUtil.logError("Failed to initialize MCP server"); //$NON-NLS-1$
-            return;
-         }
-
-         // Start the server in background
-         if (!mcpManager.startServer()) {
-            StatusUtil.logError("Failed to start MCP server"); //$NON-NLS-1$
-            return;
-         }
-
-         StatusUtil.logInfo("[MCP Server] MCP Server started successfully for AI integration"); //$NON-NLS-1$
-
-      } catch (final Exception e) {
-
-          StatusUtil.logError("Error starting MCP server: " + e.getMessage()); //$NON-NLS-1$
-          log("Error starting MCP server", e); //$NON-NLS-1$
-      }
+      // the MCP server is not started here, it is started by the user with the "MCP Server" toolbar button
    }
 
    @Override

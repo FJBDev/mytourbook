@@ -16,6 +16,7 @@
 package net.tourbook.importdata;
 
 import java.io.IOException;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -44,6 +45,12 @@ public class MCPServerManager {
 	private ExecutorService			_serverExecutor;
 	private boolean					_isServerRunning	= false;
 	private final Object			_lockObject		= new Object();
+
+	/**
+	 * Listeners which are notified when the server is started or stopped, they can be called from
+	 * any thread
+	 */
+	private final CopyOnWriteArrayList<Runnable>	_stateListeners	= new CopyOnWriteArrayList<>();
 
 	private static final String	SERVER_NAME		= "MyTourBook";	//$NON-NLS-1$
 	private static final String	SERVER_VERSION	= "1.0.0";		//$NON-NLS-1$
@@ -183,6 +190,8 @@ public class MCPServerManager {
 							e.printStackTrace();
 							_isServerRunning = false;
 						}
+
+						fireStateChanged();
 					});
 				}
 
@@ -222,6 +231,8 @@ public class MCPServerManager {
 					_isServerRunning = false;
 
 					System.out.println("[MCPServerManager] MCP Server stopped successfully"); //$NON-NLS-1$
+
+					fireStateChanged();
 				}
 
 				if (_serverExecutor != null && !_serverExecutor.isShutdown()) {
@@ -238,6 +249,25 @@ public class MCPServerManager {
 
 				return false;
 			}
+		}
+	}
+
+	/**
+	 * @param listener
+	 *           is called when the server is started or stopped
+	 */
+	public void addStateListener(final Runnable listener) {
+		_stateListeners.addIfAbsent(listener);
+	}
+
+	public void removeStateListener(final Runnable listener) {
+		_stateListeners.remove(listener);
+	}
+
+	private void fireStateChanged() {
+
+		for (final Runnable listener : _stateListeners) {
+			listener.run();
 		}
 	}
 
