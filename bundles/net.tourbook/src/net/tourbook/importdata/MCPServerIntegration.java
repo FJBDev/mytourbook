@@ -24,205 +24,222 @@ import java.util.Map;
  */
 public class MCPServerIntegration {
 
-	/**
-	 * Tool definition for MCP server
-	 */
-	public static class MCPTool {
+   private static final Map<String, MCPTool>     _allTools     = new HashMap<>();
 
-		public String	name;
-		public String	description;
-		public String	inputSchema;
+   private static final Map<String, MCPResource> _allResources = new HashMap<>();
 
-		public MCPTool(final String name, final String description, final String inputSchema) {
-			this.name = name;
-			this.description = description;
-			this.inputSchema = inputSchema;
-		}
-	}
+   static {
+      // Initialize default tools
+      initializeDefaultTools();
+      initializeDefaultResources();
+   }
 
-	/**
-	 * Resource definition for MCP server
-	 */
-	public static class MCPResource {
+   /**
+    * Resource definition for MCP server
+    */
+   public static class MCPResource {
 
-		public String	uri;
-		public String	mimeType;
-		public String	description;
+      public String uri;
+      public String mimeType;
+      public String description;
 
-		public MCPResource(final String uri, final String mimeType, final String description) {
-			this.uri = uri;
-			this.mimeType = mimeType;
-			this.description = description;
-		}
-	}
+      public MCPResource(final String uri, final String mimeType, final String description) {
+         this.uri = uri;
+         this.mimeType = mimeType;
+         this.description = description;
+      }
+   }
 
-	private static final Map<String, MCPTool>		_allTools		= new HashMap<>();
-	private static final Map<String, MCPResource>	_allResources	= new HashMap<>();
+   /**
+    * Tool definition for MCP server
+    */
+   public static class MCPTool {
 
-	static {
-		// Initialize default tools
-		initializeDefaultTools();
-		initializeDefaultResources();
-	}
+      public String name;
+      public String description;
+      public String inputSchema;
 
-	/**
-	 * Initialize default tools that can be used by the MCP server
-	 */
-	public static void initializeDefaultTools() {
+      public MCPTool(final String name, final String description, final String inputSchema) {
+         this.name = name;
+         this.description = description;
+         this.inputSchema = inputSchema;
+      }
+   }
 
-		// Tool to query tours
-		_allTools.put("query_tours", new MCPTool(
-				"query_tours",
-				"Query tours from the MyTourBook database",
-				"{\"type\":\"object\",\"properties\":{\"filters\":{\"type\":\"object\"}}}"));
+   /**
+    * Example method showing how to use the MCP server
+    */
+   public static void demonstrateUsage() {
 
-		// Tool to get tour statistics
-		_allTools.put("get_tour_statistics", new MCPTool(
-				"get_tour_statistics",
-				"Get statistics about tours (average speed, distance, etc.)",
-				"{\"type\":\"object\",\"properties\":{\"tour_id\":{\"type\":\"string\"}}}"));
+      System.out.println("[MCPServerIntegration] Demonstrating MCP Server usage..."); //$NON-NLS-1$
 
-		// Tool to import tour data
-		_allTools.put("import_tour_data", new MCPTool(
-				"import_tour_data",
-				"Import tour data from files",
-				"{\"type\":\"object\",\"properties\":{\"file_path\":{\"type\":\"string\"}}}"));
+      final MCPServerManager manager = MCPServerManager.getInstance();
 
-		// Tool to export tour data
-		_allTools.put("export_tour_data", new MCPTool(
-				"export_tour_data",
-				"Export tour data to various formats",
-				"{\"type\":\"object\",\"properties\":{\"tour_id\":{\"type\":\"string\"},\"format\":{\"type\":\"string\"}}}"));
-	}
+      // Initialize the server
+      if (!manager.initializeServer()) {
+         System.err.println("[MCPServerIntegration] Failed to initialize server"); //$NON-NLS-1$
+         return;
+      }
 
-	/**
-	 * Initialize default resources that can be accessed by the MCP server
-	 */
-	public static void initializeDefaultResources() {
+      // Register all default tools
+      for (final MCPTool tool : _allTools.values()) {
+         manager.registerResourceTool(tool.name, tool.description);
+      }
 
-		// Tours resource
-		_allResources.put("tours", new MCPResource(
-				"mytourbook://tours",
-				"application/json",
-				"All tour data in the MyTourBook database"));
+      // Start the server
+      if (!manager.startServer()) {
+         System.err.println("[MCPServerIntegration] Failed to start server"); //$NON-NLS-1$
+         return;
+      }
 
-		// Statistics resource
-		_allResources.put("statistics", new MCPResource(
-				"mytourbook://statistics",
-				"application/json",
-				"Tour statistics and summaries"));
+      System.out.println("[MCPServerIntegration] MCP Server is running with " + _allTools.size() + " tools and " //$NON-NLS-1$ //$NON-NLS-2$
+            + _allResources.size() + " resources"); //$NON-NLS-1$
+   }
 
-		// Settings resource
-		_allResources.put("settings", new MCPResource(
-				"mytourbook://settings",
-				"application/json",
-				"MyTourBook application settings"));
-	}
+   /**
+    * Get all registered resources
+    *
+    * @return map of all resources
+    */
+   public static Map<String, MCPResource> getAllResources() {
+      return new HashMap<>(_allResources);
+   }
 
-	/**
-	 * Register a custom tool with the MCP server
-	 *
-	 * @param tool the tool to register
-	 * @return true if registration was successful
-	 */
-	public static synchronized boolean registerTool(final MCPTool tool) {
+   /**
+    * Get all registered tools
+    *
+    * @return map of all tools
+    */
+   public static Map<String, MCPTool> getAllTools() {
+      return new HashMap<>(_allTools);
+   }
 
-		if (tool == null || tool.name == null) {
-			return false;
-		}
+   /**
+    * Get a resource by URI
+    *
+    * @param resourceUri
+    *           the URI of the resource
+    *
+    * @return the MCPResource or null if not found
+    */
+   public static MCPResource getResource(final String resourceUri) {
+      return _allResources.get(resourceUri);
+   }
 
-		_allTools.put(tool.name, tool);
+   /**
+    * Get a tool by name
+    *
+    * @param toolName
+    *           the name of the tool
+    *
+    * @return the MCPTool or null if not found
+    */
+   public static MCPTool getTool(final String toolName) {
+      return _allTools.get(toolName);
+   }
 
-		final MCPServerManager manager = MCPServerManager.getInstance();
-		if (manager.isServerRunning()) {
-			return manager.registerResourceTool(tool.name, tool.description);
-		}
+   /**
+    * Initialize default resources that can be accessed by the MCP server
+    */
+   public static void initializeDefaultResources() {
 
-		return true;
-	}
+      // Tours resource
+      _allResources.put("tours",
+            new MCPResource(
+                  "mytourbook://tours",
+                  "application/json",
+                  "All tour data in the MyTourBook database"));
 
-	/**
-	 * Register a custom resource with the MCP server
-	 *
-	 * @param resource the resource to register
-	 * @return true if registration was successful
-	 */
-	public static synchronized boolean registerResource(final MCPResource resource) {
+      // Statistics resource
+      _allResources.put("statistics",
+            new MCPResource(
+                  "mytourbook://statistics",
+                  "application/json",
+                  "Tour statistics and summaries"));
 
-		if (resource == null || resource.uri == null) {
-			return false;
-		}
+      // Settings resource
+      _allResources.put("settings",
+            new MCPResource(
+                  "mytourbook://settings",
+                  "application/json",
+                  "MyTourBook application settings"));
+   }
 
-		_allResources.put(resource.uri, resource);
+   /**
+    * Initialize default tools that can be used by the MCP server
+    */
+   public static void initializeDefaultTools() {
 
-		return true;
-	}
+      //TODO FB
+      // Tool to query tours
+      _allTools.put("query_tours",
+            new MCPTool(
+                  "query_tours",
+                  "Query tours from the MyTourBook database",
+                  "{\"type\":\"object\",\"properties\":{\"filters\":{\"type\":\"object\"}}}"));
 
-	/**
-	 * Get a tool by name
-	 *
-	 * @param toolName the name of the tool
-	 * @return the MCPTool or null if not found
-	 */
-	public static MCPTool getTool(final String toolName) {
-		return _allTools.get(toolName);
-	}
+      // Tool to get tour statistics
+      _allTools.put("get_tour_statistics",
+            new MCPTool(
+                  "get_tour_statistics",
+                  "Get statistics about tours (average speed, distance, etc.)",
+                  "{\"type\":\"object\",\"properties\":{\"tour_id\":{\"type\":\"string\"}}}"));
 
-	/**
-	 * Get a resource by URI
-	 *
-	 * @param resourceUri the URI of the resource
-	 * @return the MCPResource or null if not found
-	 */
-	public static MCPResource getResource(final String resourceUri) {
-		return _allResources.get(resourceUri);
-	}
+      // Tool to import tour data
+      _allTools.put("import_tour_data",
+            new MCPTool(
+                  "import_tour_data",
+                  "Import tour data from files",
+                  "{\"type\":\"object\",\"properties\":{\"file_path\":{\"type\":\"string\"}}}"));
 
-	/**
-	 * Get all registered tools
-	 *
-	 * @return map of all tools
-	 */
-	public static Map<String, MCPTool> getAllTools() {
-		return new HashMap<>(_allTools);
-	}
+      // Tool to export tour data
+      _allTools.put("export_tour_data",
+            new MCPTool(
+                  "export_tour_data",
+                  "Export tour data to various formats",
+                  "{\"type\":\"object\",\"properties\":{\"tour_id\":{\"type\":\"string\"},\"format\":{\"type\":\"string\"}}}"));
+   }
 
-	/**
-	 * Get all registered resources
-	 *
-	 * @return map of all resources
-	 */
-	public static Map<String, MCPResource> getAllResources() {
-		return new HashMap<>(_allResources);
-	}
+   /**
+    * Register a custom resource with the MCP server
+    *
+    * @param resource
+    *           the resource to register
+    *
+    * @return true if registration was successful
+    */
+   public static synchronized boolean registerResource(final MCPResource resource) {
 
-	/**
-	 * Example method showing how to use the MCP server
-	 */
-	public static void demonstrateUsage() {
+      if (resource == null || resource.uri == null) {
+         return false;
+      }
 
-		System.out.println("[MCPServerIntegration] Demonstrating MCP Server usage..."); //$NON-NLS-1$
+      _allResources.put(resource.uri, resource);
 
-		final MCPServerManager manager = MCPServerManager.getInstance();
+      return true;
+   }
 
-		// Initialize the server
-		if (!manager.initializeServer()) {
-			System.err.println("[MCPServerIntegration] Failed to initialize server"); //$NON-NLS-1$
-			return;
-		}
+   /**
+    * Register a custom tool with the MCP server
+    *
+    * @param tool
+    *           the tool to register
+    *
+    * @return true if registration was successful
+    */
+   public static synchronized boolean registerTool(final MCPTool tool) {
 
-		// Register all default tools
-		for (final MCPTool tool : _allTools.values()) {
-			manager.registerResourceTool(tool.name, tool.description);
-		}
+      if (tool == null || tool.name == null) {
+         return false;
+      }
 
-		// Start the server
-		if (!manager.startServer()) {
-			System.err.println("[MCPServerIntegration] Failed to start server"); //$NON-NLS-1$
-			return;
-		}
+      _allTools.put(tool.name, tool);
 
-		System.out.println("[MCPServerIntegration] MCP Server is running with " + _allTools.size() + " tools and " //$NON-NLS-1$ //$NON-NLS-2$
-				+ _allResources.size() + " resources"); //$NON-NLS-1$
-	}
+      final MCPServerManager manager = MCPServerManager.getInstance();
+      if (manager.isServerRunning()) {
+         return manager.registerResourceTool(tool.name, tool.description);
+      }
+
+      return true;
+   }
 }
