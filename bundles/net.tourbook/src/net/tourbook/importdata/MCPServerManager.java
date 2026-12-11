@@ -411,6 +411,29 @@ public class MCPServerManager {
 	 */
 	private CallToolResult callTool(final MCPServerIntegration.MCPTool mcpTool, final CallToolRequest request) {
 
+		try {
+
+			switch (mcpTool.name) {
+
+			case MCPTool_TourWeather.TOOL_NAME:
+				return CallToolResult.builder()
+						.addTextContent(MCPTool_TourWeather.getTourWeather(_jsonMapper))
+						.build();
+
+			default:
+				break;
+			}
+
+		} catch (final Exception e) {
+
+			StatusUtil.log("[MCP Server] Error executing tool: " + mcpTool.name, e); //$NON-NLS-1$
+
+			return CallToolResult.builder()
+					.addTextContent("The tool \"" + mcpTool.name + "\" failed: " + e.getMessage()) //$NON-NLS-1$ //$NON-NLS-2$
+					.isError(true)
+					.build();
+		}
+
 		return CallToolResult.builder()
 				.addTextContent("The tool \"" + mcpTool.name + "\" is not yet implemented in MyTourbook.") //$NON-NLS-1$ //$NON-NLS-2$
 				.isError(true)

@@ -18,6 +18,8 @@ package net.tourbook.importdata;
 import java.util.HashMap;
 import java.util.Map;
 
+//todo fb add an option in the preferences to start the MCP
+// server automatically when MyTourBook starts
 /**
  * MCPServerIntegration provides utilities to integrate the MCP server with MyTourBook.
  * This class demonstrates how to create resources and tools that can be exposed to AI models.
@@ -178,12 +180,12 @@ public class MCPServerIntegration {
                   "Query tours from the MyTourBook database",
                   "{\"type\":\"object\",\"properties\":{\"filters\":{\"type\":\"object\"}}}"));
 
-      // Tool to get tour statistics
-      _allTools.put("get_tour_statistics",
+      // Tool to get the min/max temperatures of all tours
+      _allTools.put(MCPTool_TourWeather.TOOL_NAME,
             new MCPTool(
-                  "get_tour_statistics",
-                  "Get statistics about tours (average speed, distance, etc.)",
-                  "{\"type\":\"object\",\"properties\":{\"tour_id\":{\"type\":\"string\"}}}"));
+                  MCPTool_TourWeather.TOOL_NAME,
+                  MCPTool_TourWeather.TOOL_DESCRIPTION,
+                  MCPTool_TourWeather.TOOL_INPUT_SCHEMA));
 
       // Tool to import tour data
       _allTools.put("import_tour_data",
