@@ -990,6 +990,7 @@ public class Messages extends NLS {
    public static String        Dialog_Label_Description;
    public static String        Dialog_Label_Name;
 
+   public static String        Dialog_MCPServer_Title;
    public static String        Dialog_MapModel_Checkbox_IsLiveUpdate;
    public static String        Dialog_MapModel_Checkbox_IsLiveUpdate_Tooltip;
    public static String        Dialog_MapModel_Dialog_ModelFilepath_Title;
@@ -1621,6 +1622,8 @@ public class Messages extends NLS {
    public static String        Log_Import_Tours_Imported_From_File;
    public static String        Log_Import_Tour_End;
    public static String        Log_Import_Tour_Imported;
+   public static String        Log_MCPServer_Started;
+   public static String        Log_MCPServer_Stopped;
    public static String        Log_ModifiedTour_Combined_Values;
    public static String        Log_ModifiedTour_Old_Data_Vs_New_Data;
    public static String        Log_ModifiedTour_No_New_Data;

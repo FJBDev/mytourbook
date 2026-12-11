@@ -17,12 +17,16 @@ package net.tourbook.importdata;
 
 import java.util.Map;
 
+import net.tourbook.Messages;
 import net.tourbook.application.TourbookPlugin;
+import net.tourbook.common.UI;
+import net.tourbook.tour.TourLogManager;
 
 import org.eclipse.core.commands.AbstractHandler;
 import org.eclipse.core.commands.ExecutionEvent;
 import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.commands.ICommandService;
@@ -65,14 +69,35 @@ public class ActionHandler_MCPServer extends AbstractHandler implements IElement
 
       if (mcpManager.isServerRunning()) {
 
-         if (mcpManager.stopServer() == false) {
+         if (mcpManager.stopServer()) {
+
+            Display.getDefault().asyncExec(() -> TourLogManager.log_INFO(Messages.Log_MCPServer_Stopped));
+
+            UI.openNotificationPopup(
+                  Messages.Dialog_MCPServer_Title,
+                  TourbookPlugin.getImageDescriptor(ICON_STOPPED),
+                  Messages.Log_MCPServer_Stopped);
+
+         } else {
+
             MessageDialog.openError(shell, DIALOG_TITLE, "The MCP server could not be stopped."); //$NON-NLS-1$
          }
 
       } else {
 
-         // the executor is shut down when the server is stopped, so it must be initialized again
-         if (mcpManager.initializeServer() == false || mcpManager.startServer() == false) {
+         if (mcpManager.initializeServer() && mcpManager.startServer()) {
+
+            final String startedMessage = NLS.bind(Messages.Log_MCPServer_Started, MCPServerManager.getServerUrl());
+
+            Display.getDefault().asyncExec(() -> TourLogManager.log_INFO(startedMessage));
+
+            UI.openNotificationPopup(
+                  Messages.Dialog_MCPServer_Title,
+                  TourbookPlugin.getImageDescriptor(ICON_RUNNING),
+                  startedMessage);
+
+         } else {
+
             MessageDialog.openError(shell, DIALOG_TITLE, "The MCP server could not be started, see the error log for details."); //$NON-NLS-1$
          }
       }
