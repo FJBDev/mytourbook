@@ -24,6 +24,8 @@ import net.tourbook.common.color.ThemeUtil;
 import net.tourbook.common.util.StatusUtil;
 import net.tourbook.data.TourPerson;
 import net.tourbook.database.TourDatabase;
+import net.tourbook.importdata.MCPServerIntegration;
+import net.tourbook.importdata.MCPServerManager;
 import net.tourbook.ui.TourTypeFilter;
 
 import org.eclipse.core.runtime.IStatus;
@@ -342,15 +344,48 @@ public class TourbookPlugin extends AbstractUIPlugin {
        * net.tourbook.common.UI which is initializing the measurement system.
        */
       StatusUtil.logInfo("[AppVersion] " + version.toString());//$NON-NLS-1$
+
+      // the MCP server is not started here, it is started by the user with the "MCP Server" toolbar button
    }
 
    @Override
    public void stop(final BundleContext context) throws Exception {
 
+      // Shutdown the MCP server gracefully
+      shutdownMCPServer();
+
       _instance = null;
       _bundleContext = null;
 
       super.stop(context);
+   }
+
+   /**
+    * Shutdown the MCP server gracefully
+    */
+   private void shutdownMCPServer() {
+
+      try {
+
+         final MCPServerManager mcpManager = MCPServerManager.getInstance();
+
+         if (mcpManager.isServerRunning()) {
+
+            if (mcpManager.stopServer()) {
+
+               StatusUtil.logInfo("[MCP Server] MCP Server stopped successfully"); //$NON-NLS-1$
+
+            } else {
+
+               StatusUtil.logError("Error stopping MCP server"); //$NON-NLS-1$
+            }
+         }
+
+      } catch (final Exception e) {
+
+          StatusUtil.logError("Error during MCP server shutdown: " + e.getMessage()); //$NON-NLS-1$
+          log("Error during MCP server shutdown", e); //$NON-NLS-1$
+      }
    }
 
 }
