@@ -1158,6 +1158,14 @@
                label       ="%View_Name_SearchPOI"
                tooltip     ="%View_Name_SearchPOI_Tooltip"/>
 
+            <!-- MCP Server -->
+
+            <command
+               commandId   ="command.net.tourbook.importdata.MCPServer"
+               icon        ="icons/mcp-server.svg"
+               label       ="%Command_Name_MCPServer"
+               tooltip     ="%Command_Name_MCPServer_Tooltip"/>
+
             <!-- Preferences -->
             <command
                commandId   ="command.net.tourbook.preferences"
@@ -1341,6 +1349,11 @@
          id             ="command.net.tourbook.search.SearchView"
          name           ="%View_Name_SearchAll"
          defaultHandler ="net.tourbook.search.ActionHandler_OpenView_SearchTours"/>
+
+      <command
+         id             ="command.net.tourbook.importdata.MCPServer"
+         name           ="%Command_Name_MCPServer"
+         defaultHandler ="net.tourbook.importdata.ActionHandler_MCPServer"/>
 
       <command
          id             ="command.de.byteholder.geoclipse.poi.ShowPOI"

@@ -8531,7 +8531,7 @@ public class TourDataEditorView extends ViewPart implements
             _swimSlice_TourViewer.reloadViewer();
 //          updateStatusLine();
 
-            // run async because relaodViewer is also running async
+            // run async because reloadViewer is also running async
             Display.getCurrent().asyncExec(() -> {
 
                if (_swimSlice_Viewer.getTable().isDisposed()) {
